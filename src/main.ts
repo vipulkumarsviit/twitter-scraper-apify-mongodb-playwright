@@ -16,7 +16,7 @@ interface Input {
 const input = await Actor.getInput<Input>() || {};
 const defaultHandles = process.env.DEFAULT_HANDLES
     ? process.env.DEFAULT_HANDLES.split(',').map(h => h.trim())
-    : ['apify'];
+    : ['apify', 'elonmusk'];
 const handles = input.handles || defaultHandles;
 
 console.log(`Scraping tweets for handles: ${handles.join(', ')}`);

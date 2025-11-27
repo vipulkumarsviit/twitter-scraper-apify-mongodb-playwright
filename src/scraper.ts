@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import path from 'path';
 import fs from 'fs';
+import { config, randomDelay } from './config.js';
 
 export interface Tweet {
     id: string | null;
@@ -17,6 +18,9 @@ export async function scrapeTwitter(handle: string, requestId?: string): Promise
     const page = await context.newPage();
 
     try {
+        // Random delay before navigation
+        await randomDelay(config.DELAY_NAVIGATION_MIN, config.DELAY_NAVIGATION_MAX);
+
         // Navigate to the user's profile
         // Note: Twitter often requires login to view profiles. 
         // We will attempt to view the public profile, but this might fail without auth.
@@ -25,6 +29,9 @@ export async function scrapeTwitter(handle: string, requestId?: string): Promise
 
         // Wait for tweets to load
         await page.waitForSelector('article[data-testid="tweet"]', { timeout: 30000 });
+
+        // Random delay before interaction
+        await randomDelay(config.DELAY_INTERACTION_MIN, config.DELAY_INTERACTION_MAX);
 
         // Click all "Show more" buttons to expand truncated tweets
         try {
@@ -35,7 +42,9 @@ export async function scrapeTwitter(handle: string, requestId?: string): Promise
                 try {
                     // Scroll button into view
                     await button.scrollIntoViewIfNeeded();
-                    await page.waitForTimeout(200);
+
+                    // Random delay between clicks
+                    await randomDelay(config.DELAY_CLICK_MIN, config.DELAY_CLICK_MAX);
 
                     // Click the button
                     await button.click({ force: true });
@@ -55,6 +64,9 @@ export async function scrapeTwitter(handle: string, requestId?: string): Promise
         } catch (e) {
             console.log('No "Show more" buttons found or error clicking them');
         }
+
+        // Random delay before extraction
+        await randomDelay(config.DELAY_EXTRACTION_MIN, config.DELAY_EXTRACTION_MAX);
 
         // Extract tweets
         const tweets = await page.$$eval('article[data-testid="tweet"]', (articles) => {
@@ -82,7 +94,7 @@ export async function scrapeTwitter(handle: string, requestId?: string): Promise
         console.error(`Error scraping ${handle}:`, error);
         // Take a screenshot for debugging
         try {
-            const screenshotFolder = process.env.SCREENSHOT_FOLDER || 'screenshots';
+            const screenshotFolder = config.SCREENSHOT_FOLDER;
 
             // Ensure screenshot folder exists
             if (!fs.existsSync(screenshotFolder)) {

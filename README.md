@@ -63,6 +63,24 @@ DEFAULT_HANDLES=apify,elonmusk
 
 ## Usage
 
+### Rate Limiting Configuration
+
+To simulate human behavior and avoid blocking, you can configure random delays between actions.
+
+| Variable | Default (ms) | Description |
+|----------|--------------|-------------|
+| `ENABLE_DELAYS` | `true` | Enable/disable all delays |
+| `DELAY_NAVIGATION_MIN` | `1000` | Min delay before navigating to profile |
+| `DELAY_NAVIGATION_MAX` | `3000` | Max delay before navigating to profile |
+| `DELAY_INTERACTION_MIN` | `2000` | Min delay before interacting with page |
+| `DELAY_INTERACTION_MAX` | `5000` | Max delay before interacting with page |
+| `DELAY_CLICK_MIN` | `500` | Min delay between clicks |
+| `DELAY_CLICK_MAX` | `1500` | Max delay between clicks |
+| `DELAY_EXTRACTION_MIN` | `1000` | Min delay before extracting tweets |
+| `DELAY_EXTRACTION_MAX` | `2000` | Max delay before extracting tweets |
+| `DELAY_BETWEEN_HANDLES_MIN` | `5000` | Min delay between processing handles |
+| `DELAY_BETWEEN_HANDLES_MAX` | `10000` | Max delay between processing handles |
+
 ### Running the Scraper
 
 ```bash

@@ -2,6 +2,7 @@ import { Actor } from 'apify';
 import { scrapeTwitter } from './scraper.js';
 import { saveTweets } from './storage.js';
 import { closeDatabase } from './db.js';
+import { config, randomDelay, getRandomDelay } from './config.js';
 
 // Initialize the Apify Actor
 await Actor.init();
@@ -14,10 +15,7 @@ interface Input {
 }
 
 const input = await Actor.getInput<Input>() || {};
-const defaultHandles = process.env.DEFAULT_HANDLES
-    ? process.env.DEFAULT_HANDLES.split(',').map(h => h.trim())
-    : ['apify', 'elonmusk'];
-const handles = input.handles || defaultHandles;
+const handles = input.handles || config.DEFAULT_HANDLES;
 
 console.log(`Scraping tweets for handles: ${handles.join(', ')}`);
 
@@ -27,6 +25,15 @@ try {
         const tweets = await scrapeTwitter(handle);
         if (tweets && tweets.length > 0) {
             await saveTweets(handle, tweets);
+        }
+
+        // Random delay between handles to avoid rate limiting
+        if (handles.indexOf(handle) < handles.length - 1) {
+            const waitTime = getRandomDelay(config.DELAY_BETWEEN_HANDLES_MIN, config.DELAY_BETWEEN_HANDLES_MAX);
+            if (waitTime > 0) {
+                console.log(`Waiting ${waitTime}ms before next handle...`);
+                await randomDelay(config.DELAY_BETWEEN_HANDLES_MIN, config.DELAY_BETWEEN_HANDLES_MAX);
+            }
         }
     }
 } catch (error) {
